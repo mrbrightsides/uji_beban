@@ -1,0 +1,26 @@
+{
+ "makeReservationHash": {
+  "n": 30,
+  "mean": 69230.4,
+  "min": 69210,
+  "max": 69234
+ },
+ "recordTransactionHash": {
+  "n": 30,
+  "mean": 120581.2,
+  "min": 119986,
+  "max": 137098
+ },
+ "completeActivityV2": {
+  "n": 30,
+  "mean": 70744.2,
+  "min": 70733,
+  "max": 70745
+ },
+ "triggerEventV2": {
+  "n": 30,
+  "mean": 87500.4,
+  "min": 87490,
+  "max": 87502
+ }
+}

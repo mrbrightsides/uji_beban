@@ -1,0 +1,17 @@
+import {ethers} from 'ethers'; import fs from 'fs';
+const p=new ethers.JsonRpcProvider('http://127.0.0.1:8546');
+const art=n=>JSON.parse(fs.readFileSync(`/tmp/orig/out/${n}.sol/${n}.json`));
+const ph='test test test test test test test test test test test junk';
+const W=i=>new ethers.NonceManager(ethers.HDNodeWallet.fromPhrase(ph,undefined,`m/44'/60'/0'/0/${i}`).connect(p));
+const own=W(0), orc=W(1), mer=ethers.HDNodeWallet.fromPhrase(ph,undefined,`m/44'/60'/0'/0/7`).address;
+const dep=async(n,args=[],s=own,v=0n)=>{const a=art(n);const c=await new ethers.ContractFactory(a.abi,a.bytecode.object,s).deploy(...args,{value:v});await c.waitForDeployment();return c;};
+const st=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return {n:a.length,mean:+m.toFixed(1),min:Math.min(...a),max:Math.max(...a)};};
+const o={};const orcA=await orc.getAddress();
+const r=await dep('SmartReservationV2',[orcA]);let g=[];for(let i=0;i<30;i++){const t=await(await r.makeReservationHash(ethers.id('BK-'+i),ethers.id('meta'+i))).wait();g.push(Number(t.gasUsed));}o.makeReservationHash=st(g);
+const t=await dep('TraceabilityTransactionV2');g=[];for(let i=0;i<30;i++){const x=await(await t.recordTransactionHash(1,ethers.id('node-'+(i%6)),1000+i,ethers.id('BK-'+i))).wait();g.push(Number(x.gasUsed));}o.recordTransactionHash=st(g);
+g=[];for(let i=0;i<30;i++){const e=await dep('TourPackageEscrowV2',[orcA]);const ms=[mer,ethers.Wallet.createRandom().address,ethers.Wallet.createRandom().address];
+ await(await e.setPackage(await W(2).getAddress(),ms,Array(3).fill(ethers.parseEther('0.001')),{value:ethers.parseEther('0.003')})).wait();
+ const x=await(await e.connect(orc).completeActivity(0,ethers.id('ev'+i))).wait();g.push(Number(x.gasUsed));}o.completeActivityV2=st(g);
+g=[];for(let i=0;i<30;i++){const m=await dep('MyTourEscrowV2',[await W(2).getAddress(),orcA,86400,[mer],[ethers.parseEther('0.001')]],own,ethers.parseEther('0.001'));
+ const x=await(await m.connect(orc).triggerEvent(0,ethers.id('e'+i))).wait();g.push(Number(x.gasUsed));}o.triggerEventV2=st(g);
+console.log(JSON.stringify(o));fs.writeFileSync('/home/user/workspace/uji_kontrak_asli/gas_kontrak_v2.json',JSON.stringify(o,null,1));
